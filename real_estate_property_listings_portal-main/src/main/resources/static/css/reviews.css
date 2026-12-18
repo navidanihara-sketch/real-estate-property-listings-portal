@@ -1,0 +1,127 @@
+.review-page .review-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 28px;
+}
+
+.review-page .review-toolbar .hint {
+    margin: 0;
+}
+
+.review-page .review-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.review-page .review-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 26px;
+    background: var(--surface, white);
+    border: 1px solid var(--line, #dce3df);
+    border-radius: 18px;
+    box-shadow: 0 8px 28px rgba(20, 44, 58, 0.06);
+}
+
+.review-page .review-card-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.review-page .review-card h2 {
+    margin-bottom: 12px;
+    font-size: 22px;
+}
+
+.review-page .review-own-label {
+    color: var(--primary, #14665f);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.review-page .review-rating {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.review-page .review-stars {
+    display: inline-flex;
+    gap: 3px;
+    font-size: 25px;
+    line-height: 1;
+    color: #d9dfdc;
+}
+
+.review-page .review-stars .is-filled {
+    color: #a76a0b;
+}
+
+.review-page .review-score {
+    color: var(--ink, #142c3a);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.review-page .review-comment {
+    flex-grow: 1;
+    margin: 0 0 22px;
+    color: var(--ink, #142c3a);
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.review-page .review-date {
+    margin: 0;
+    color: var(--muted, #536875);
+    font-size: 13px;
+}
+
+.review-page .review-card-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line, #dce3df);
+}
+
+.review-page .review-card-actions form {
+    margin: 0;
+}
+
+.review-page .review-empty-icon {
+    display: block;
+    margin-bottom: 12px;
+    color: var(--primary, #14665f);
+    font-size: 60px;
+    line-height: 1;
+}
+
+.review-page .review-field-error {
+    margin: 8px 0 0;
+    color: var(--danger, #9d3034);
+    font-size: 13px;
+}
+
+@media (max-width: 760px) {
+    .review-page .review-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .review-page .review-card {
+        padding: 22px;
+    }
+}

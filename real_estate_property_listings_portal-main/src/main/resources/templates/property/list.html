@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <link rel="stylesheet" th:href="@{/css/portal.css}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+
+    <title>Find a property | Property Portal</title>
+
+    <link rel="stylesheet" th:href="@{/css/portal.css}">
+    <link rel="stylesheet" th:href="@{/css/profile-menu.css}">
+</head>
+
+<body>
+<div th:replace="~{fragments/profile-menu :: bar}"></div>
+<header th:replace="~{fragments/portal :: header('properties')}"></header>
+
+<main id="main-content" class="container">
+
+    <section class="hero">
+        <div>
+            <p class="eyebrow">A new address. A new beginning.</p>
+            <h1>Find a place<br>to call yours.</h1>
+
+            <p class="subtitle">
+                Explore properties, ask questions, and plan your next viewing.
+            </p>
+
+            <a class="btn" href="#listings">Explore listings ↓</a>
+        </div>
+
+        <div class="home-hero-photo">
+            <img th:src="@{/images/backgrounds/image1.jpg}"
+                 alt="A welcoming home">
+
+            <span class="home-hero-caption">
+        ROOM FOR YOUR NEXT CHAPTER
+    </span>
+        </div>
+    </section>
+
+    <p class="alert alert-success"
+       role="status"
+       th:if="${successMessage}"
+       th:text="${successMessage}"></p>
+
+    <p class="alert alert-error"
+       role="alert"
+       th:if="${errorMessage}"
+       th:text="${errorMessage}"></p>
+
+    <section id="listings">
+
+        <div class="page-heading">
+            <div>
+                <p class="eyebrow">Explore the possibilities</p>
+                <h2>Property listings</h2>
+            </div>
+
+            <!-- Signed-in users who have an agent profile. -->
+            <a class="btn btn-secondary"
+               th:if="${hasAgentProfile}"
+               th:href="@{/properties/new}">
+                + Add property
+            </a>
+
+            <!-- Signed-in users who do not have an agent profile. -->
+            <a class="btn btn-secondary"
+               th:if="${signedIn and !hasAgentProfile}"
+               th:href="@{/agents}">
+                Create an agent profile to list a property
+            </a>
+
+            <!-- Visitors must sign in before listing a property. -->
+            <a class="btn btn-secondary"
+               th:unless="${signedIn}"
+               th:href="@{/properties/new}">
+                Sign in to list a property
+            </a>
+        </div>
+
+        <div class="filter-bar" data-filters hidden>
+            <div>
+                <label for="property-search">Search properties</label>
+                <input id="property-search"
+                       type="search"
+                       placeholder="Title, location or property ID">
+            </div>
+
+            <div>
+                <label for="listing-filter">Listing</label>
+                <select id="listing-filter">
+                    <option value="">Sale &amp; rent</option>
+                    <option value="SALE">For sale</option>
+                    <option value="RENT">For rent</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="status-filter">Availability</label>
+                <select id="status-filter">
+                    <option value="">All statuses</option>
+                    <option value="AVAILABLE">Available</option>
+                    <option value="SOLD">Sold</option>
+                    <option value="RENTED">Rented</option>
+                    <option value="UNAVAILABLE">Unavailable</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="property-sort">Sort by</label>
+                <select id="property-sort">
+                    <option value="newest">Newest first</option>
+                    <option value="low">Price: low to high</option>
+                    <option value="high">Price: high to low</option>
+                </select>
+            </div>
+        </div>
+
+        <p class="count" id="property-count" aria-live="polite"></p>
+
+        <div class="property-grid">
+
+            <article class="property-card"
+                     th:each="property : ${properties}"
+                     th:attr="data-search=${property.title + ' ' + property.location + ' ' + property.propertyId},
+                              data-listing=${property.listingType},
+                              data-status=${property.status},
+                              data-price=${property.price}">
+
+                <img class="property-photo"
+                     th:if="${!#strings.isEmpty(property.imagePath)}"
+                     th:src="@{${property.imagePath}}"
+                     th:alt="${property.title}"
+                     loading="lazy">
+
+                <div class="property-banner">
+                    <span class="badge"
+                          th:text="${property.propertyType}"></span>
+
+                    <span class="badge"
+                          th:attr="data-status=${property.status}"
+                          th:text="${property.status}"></span>
+
+                    <span class="property-symbol" aria-hidden="true">⌂</span>
+
+                    <span class="listing-tag"
+                          th:text="${property.listingType == 'SALE' ? 'FOR SALE' : 'FOR RENT'}"></span>
+                </div>
+
+                <div class="property-content">
+                    <p class="eyebrow" th:text="${property.location}"></p>
+                    <h3 th:text="${property.title}"></h3>
+
+                    <p class="price">
+                        LKR
+                        <span th:text="${#numbers.formatDecimal(property.price, 1, 'COMMA', 2, 'POINT')}"></span>
+                    </p>
+
+                    <div class="property-facts">
+                        <span th:if="${property.bedrooms != null}">
+                            <b th:text="${property.bedrooms}"></b> beds
+                        </span>
+
+                        <span th:if="${property.bathrooms != null}">
+                            <b th:text="${property.bathrooms}"></b> baths
+                        </span>
+
+                        <span th:if="${property.areaSqft != null}">
+                            <b th:text="${property.areaSqft}"></b> sq ft
+                        </span>
+                    </div>
+
+                    <!-- Favorite buttons are available after signing in. -->
+                    <div class="favorite-controls" th:if="${signedIn}">
+                        <button type="button"
+                                class="btn btn-secondary"
+                                data-add-favorite
+                                th:attr="data-property-id=${property.propertyId},
+                                         data-api=@{/api/favorites}"
+                                disabled>
+                            Loading favorites…
+                        </button>
+
+                        <p data-favorite-message
+                           role="status"
+                           aria-live="polite"></p>
+                    </div>
+
+                    <!-- Guests see a sign-in link instead of an API button. -->
+                    <div class="favorite-controls" th:unless="${signedIn}">
+                        <a class="btn btn-secondary"
+                           th:href="@{/users/login}">
+                            ♡ Sign in to add to favorites
+                        </a>
+                    </div>
+
+                    <details class="property-details">
+                        <summary>
+                            Property details
+                            <span th:text="${'#' + property.propertyId}"></span>
+                        </summary>
+
+                        <p class="message"
+                           th:text="${property.description}"></p>
+                    </details>
+                    <div class="actions">
+                        <a class="btn btn-secondary"
+                           th:href="@{/reviews(propertyId=${property.propertyId})}">
+                            View property reviews
+                        </a>
+
+                        <a class="btn btn-secondary"
+                           th:href="@{/reviews/add(propertyId=${property.propertyId})}">
+                            Write a property review
+                        </a>
+                    </div>
+
+                    <div class="actions" th:if="${property.agentId != null}">
+                        <a class="btn btn-secondary"
+                           th:href="@{/reviews(agentId=${property.agentId})}">
+                            View agent reviews
+                        </a>
+
+                        <a class="btn btn-secondary"
+                           th:href="@{/reviews/add(agentId=${property.agentId})}">
+                            Review this agent
+                        </a>
+                    </div>
+
+                    <!-- These protected URLs retain the selected property. -->
+                    <div class="actions"
+                         th:if="${property.status == 'AVAILABLE'}">
+
+                        <a class="btn"
+                           th:href="@{/inquiries/new(propertyId=${property.propertyId},type='GENERAL')}">
+                            Ask a question ↗
+                        </a>
+
+                        <a class="btn btn-secondary"
+                           th:href="@{/inquiries/new(propertyId=${property.propertyId},type='VIEWING')}">
+                            Request a viewing
+                        </a>
+                    </div>
+
+                    <p class="hint"
+                       th:unless="${property.status == 'AVAILABLE'}">
+                        This listing is currently unavailable for new inquiries.
+                    </p>
+
+                    <details class="owner-controls"
+                             th:if="${currentOwnerId != null and property.ownerId == currentOwnerId}">
+                        <summary>Manage this listing</summary>
+
+                        <div>
+                            <a th:href="@{/properties/{id}/edit(id=${property.propertyId})}">
+                                Edit
+                            </a>
+
+                            <form th:action="@{/properties/{id}/delete(id=${property.propertyId})}"
+                                  method="post"
+                                  class="inline-form"
+                                  onsubmit="return confirm('Delete this listing? If it has related records, it will be marked UNAVAILABLE instead.')">
+
+                                <button class="btn-danger" type="submit">
+                                    Delete
+                                </button>
+                            </form>
+
+                            <form th:action="@{/properties/{id}/status(id=${property.propertyId})}"
+                                  method="post"
+                                  class="status-form">
+
+                                <select name="status"
+                                        aria-label="Listing status"
+                                        required>
+
+                                    <option value="AVAILABLE"
+                                            th:selected="${property.status == 'AVAILABLE'}">
+                                        Available
+                                    </option>
+
+                                    <option value="SOLD"
+                                            th:if="${property.listingType == 'SALE'}"
+                                            th:selected="${property.status == 'SOLD'}">
+                                        Sold
+                                    </option>
+
+                                    <option value="RENTED"
+                                            th:if="${property.listingType == 'RENT'}"
+                                            th:selected="${property.status == 'RENTED'}">
+                                        Rented
+                                    </option>
+
+                                    <option value="UNAVAILABLE"
+                                            th:selected="${property.status == 'UNAVAILABLE'}">
+                                        Unavailable
+                                    </option>
+                                </select>
+
+                                <button type="submit">Update Status</button>
+                            </form>
+                        </div>
+                    </details>
+                </div>
+            </article>
+        </div>
+
+        <div class="empty-state" th:if="${#lists.isEmpty(properties)}">
+            <h2>Your next chapter is on its way.</h2>
+            <p>No properties have been added yet.</p>
+        </div>
+
+        <div class="empty-state" id="no-matches" hidden>
+            <h2>No matching properties</h2>
+            <p>Try another location or clear your filters.</p>
+            <button type="button" id="clear-filters">Clear filters</button>
+        </div>
+
+    </section>
+</main>
+
+<footer th:replace="~{fragments/portal :: footer}"></footer>
+
+<script th:src="@{/js/favorites.js}" defer></script>
+</body>
+</html>

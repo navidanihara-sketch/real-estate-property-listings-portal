@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<header class="site-header" th:fragment="header(active)">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+
+    <div class="header-inner">
+        <a class="brand" th:href="@{/properties}">
+            <span class="brand-mark" aria-hidden="true">
+                <img class="homie-logo"
+                     th:src="@{/images/logos/logo.png}"
+                     alt=""
+                     width="40"
+                     height="40">
+            </span>
+            <span>Homie</span>
+        </a>
+
+        <button class="nav-toggle"
+                type="button"
+                aria-expanded="false"
+                aria-controls="portal-nav"
+                hidden>
+            Menu
+        </button>
+
+        <nav id="portal-nav" aria-label="Main navigation">
+            <a th:href="@{/properties}"
+               th:attr="aria-current=${active == 'properties' ? 'page' : null}">
+                Properties
+            </a>
+
+            <a th:href="@{/inquiries/my}"
+               th:attr="aria-current=${active == 'my' ? 'page' : null}">
+                My inquiries
+            </a>
+
+            <a th:if="${profileMenuUser != null and profileMenuUser.agent}"
+               th:href="@{/inquiries/agent}"
+               th:attr="aria-current=${active == 'agent' ? 'page' : null}">
+                Agent workspace
+            </a>
+        </nav>
+    </div>
+</header>
+
+<footer class="site-footer" th:fragment="footer">
+    <span>Homie · A place for your next chapter.</span>
+    <a href="#main-content">Back to top ↑</a>
+    <script th:src="@{/js/portal.js}" defer></script>
+</footer>
+
+</body>
+</html>

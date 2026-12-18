@@ -1,0 +1,169 @@
+.account-bar,
+.account-bar * {
+    box-sizing: border-box;
+}
+
+.account-bar {
+    position: relative;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    padding: 12px clamp(16px, 5vw, 64px);
+    background: #ffffff;
+    border-bottom: 1px solid #dce6df;
+    color: #18362d;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.account-bar .account-brand {
+    color: #18362d;
+    font-size: 17px;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.account-bar .account-dropdown {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+.account-bar .account-trigger {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 13px;
+    border: 1px solid #cbded3;
+    border-radius: 999px;
+    background: #f1f7f3;
+    color: #20694f;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+}
+
+.account-bar .account-trigger::-webkit-details-marker {
+    display: none;
+}
+
+.account-bar .account-trigger::after {
+    content: none;
+}
+
+.account-bar .account-trigger svg {
+    flex-shrink: 0;
+}
+
+.account-bar .account-trigger:hover,
+.account-bar .account-dropdown[open] > .account-trigger {
+    background: #e4f1e9;
+}
+
+.account-bar .account-trigger:focus-visible,
+.account-bar a:focus-visible,
+.account-bar button:focus-visible {
+    outline: 3px solid #91c9ae;
+    outline-offset: 3px;
+}
+
+.account-bar .account-panel {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: min(290px, calc(100vw - 32px));
+    padding: 8px;
+    background: #ffffff;
+    border: 1px solid #dce6df;
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(24, 54, 45, 0.16);
+}
+
+.account-bar .account-details {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid #e5ece8;
+    overflow-wrap: anywhere;
+}
+
+.account-bar .account-details strong {
+    color: #18362d;
+    font-size: 16px;
+}
+
+.account-bar .account-details span {
+    color: #60796b;
+    font-size: 13px;
+}
+
+.account-bar .account-panel > a {
+    display: block;
+    padding: 10px 12px;
+    color: #18362d;
+    border-radius: 7px;
+    text-decoration: none;
+}
+
+.account-bar .account-panel > a:hover {
+    background: #f1f7f3;
+}
+
+.account-bar .account-panel form {
+    display: block;
+    margin: 6px 0 0;
+    padding: 6px 0 0;
+    border: 0;
+    border-top: 1px solid #e5ece8;
+    background: transparent;
+    box-shadow: none;
+}
+
+.account-bar .account-panel button {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #b42332;
+    text-align: left;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.account-bar .account-panel button:hover {
+    background: #fff0f0;
+}
+
+.account-bar .account-guest {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.account-bar .account-guest a {
+    color: #20694f;
+    font-weight: 600;
+}
+
+@media (max-width: 420px) {
+    .account-bar .account-trigger {
+        gap: 6px;
+        padding: 8px 10px;
+    }
+
+    .account-bar .account-brand {
+        font-size: 15px;
+    }
+}

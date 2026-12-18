@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <link rel="stylesheet" th:href="@{/css/portal.css}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>My inquiries | Property Portal</title>
+
+    <link rel="stylesheet" th:href="@{/css/portal.css}">
+    <link rel="stylesheet" th:href="@{/css/profile-menu.css}">
+</head>
+
+<body>
+<div th:replace="~{fragments/profile-menu :: bar}"></div>
+
+<header th:replace="~{fragments/portal :: header('my')}"></header>
+<main id="main-content" class="container"><div class="page-heading"><div><p class="eyebrow">Buyer workspace</p><h1>Your inquiries, all together.</h1><p class="subtitle">Follow your conversations, viewing requests, and next steps.</p></div></div><p class="alert alert-success" role="status" th:if="${successMessage}" th:text="${successMessage}"></p><p class="alert alert-error" role="alert" th:if="${errorMessage}" th:text="${errorMessage}"></p><section class="empty-state"
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                     th:if="${#lists.isEmpty(inquiries)}">
+    <h2>No inquiries yet</h2>
+    <p>
+        You haven't sent any inquiries.
+        Select a property to ask a question or request a viewing.
+    </p>
+    <a class="btn" th:href="@{/properties}">
+        Browse properties
+    </a>
+</section><p class="count" th:unless="${#lists.isEmpty(inquiries)}"><span th:text="${#lists.size(inquiries)}"></span> inquiries · newest first</p><div class="filter-bar inquiry-filter" data-inquiry-filters hidden><div><label for="inquiry-search">Search inquiries</label><input id="inquiry-search" type="search" placeholder="Property ID, inquiry ID or message"></div><div><label for="inquiry-status">Status</label><select id="inquiry-status"><option value="">All statuses</option><option>PENDING</option><option>ANSWERED</option><option>APPROVED</option><option>REJECTED</option><option>COMPLETED</option><option>CANCELLED</option></select></div></div><p id="inquiry-count" class="count" aria-live="polite"></p><p id="inquiry-no-matches" class="empty-state" hidden>No inquiries match your filters.</p><div class="request-list"><article class="request-card" th:attr="data-inquiry-status=${inquiry.status.name()}" th:each="inquiry : ${inquiries}"><div class="request-top"><div class="request-meta"><h3>Property <span th:text="${inquiry.propertyId}"></span></h3><span class="request-id">Inquiry #<span th:text="${inquiry.inquiryId}"></span></span><span class="badge" th:text="${inquiry.inquiryType.name() == 'VIEWING' ? 'Viewing request' : 'General inquiry'}"></span></div><span class="badge" th:attr="data-status=${inquiry.status.name()}" th:text="${#strings.replace(inquiry.status.name(), '_', ' ')}"></span></div><div class="request-body"><section><span class="detail-label">Message</span><p class="message" th:text="${inquiry.message}"></p><div class="facts"><div><span class="detail-label">Viewing · Sri Lanka time</span><span th:text="${inquiry.requestedViewingAt != null
+            ? #temporals.format(
+                inquiry.requestedViewingAt.atZoneSameInstant(
+                    T(java.time.ZoneId).of('Asia/Colombo')),
+                'dd MMM yyyy, hh:mm a')
+            : '—'}"></span></div><div><span class="detail-label">Submitted · Sri Lanka time</span><span th:text="${#temporals.format(inquiry.createdAt.atZoneSameInstant(T(java.time.ZoneId).of('Asia/Colombo')), 'dd MMM yyyy, hh:mm a')}"></span></div></div></section><section class="reply-panel"><span class="detail-label">Agent response</span><p class="message" th:text="${inquiry.responseMessage != null
+            ? inquiry.responseMessage : 'No reply yet'}"></p></section></div><div class="request-action"><form th:if="${inquiry.status.name() == 'PENDING'}"
+                                                                                                               th:action="@{/inquiries/{id}/cancel(id=${inquiry.inquiryId})}"
+                                                                                                               method="post">
+    <button class="btn-danger" data-confirm="Cancel this pending inquiry?" type="submit">Cancel inquiry</button>
+</form></div></article></div></main>
+<footer th:replace="~{fragments/portal :: footer}"></footer></body></html>

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welcome back | Real Estate Portal</title><link rel="stylesheet" th:href="@{/css/users.css}"><link rel="stylesheet" th:href="@{/css/profile-menu.css}"></head>
+<body><header><a class="brand" th:href="@{/}">Real Estate Portal</a></header>
+<main><p class="eyebrow">YOUR ACCOUNT</p><h1>Welcome back</h1><p class="success" role="status" th:if="${successMessage}" th:text="${successMessage}"></p>
+<p class="error" role="alert" th:if="${errorMessage}" th:text="${errorMessage}"></p><p class="error" role="alert" th:if="${param.error}">Sign-in failed. Check your credentials and that your account is active.</p>
+<p class="success" role="status" th:if="${param.logout}">You have signed out.</p>
+<p class="success" role="status" th:if="${param.passwordChanged}">Password changed. Sign in with your new password.</p>
+<p class="error" role="alert" th:if="${param.expired}">Your session is no longer valid. Please sign in again.</p>
+<form th:action="@{/users/login}" method="post" class="card narrow">
+<label for="email">Email address</label><input id="email" type="email" name="email" required maxlength="254" autocomplete="username">
+<label for="password">Password</label><input id="password" type="password" name="password" required maxlength="72" autocomplete="current-password">
+<button>Sign in</button></form><p>New here? <a th:href="@{/users/register}">Create an account</a></p></main>
+<footer>Real Estate Property Listings Portal</footer></body></html>

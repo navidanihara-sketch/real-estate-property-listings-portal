@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create your account | Real Estate Portal</title><link rel="stylesheet" th:href="@{/css/users.css}"><link rel="stylesheet" th:href="@{/css/profile-menu.css}"></head>
+<body><div th:replace="~{fragments/profile-menu :: bar}"></div><header><a class="brand" th:href="@{/}">Real Estate Portal</a></header>
+<main><p class="eyebrow">YOUR ACCOUNT</p><h1>Create your account</h1><p class="success" role="status" th:if="${successMessage}" th:text="${successMessage}"></p>
+<p class="error" role="alert" th:if="${errorMessage}" th:text="${errorMessage}"></p><p>Save your details and manage your property inquiries.</p>
+<form th:action="@{/users/register}" method="post" class="card narrow"><label for="name">Full name</label><input id="name" name="name" th:value="${name}" required maxlength="120" autocomplete="name">
+<label for="email">Email address</label><input id="email" name="email" type="email" th:value="${email}" required maxlength="254" autocomplete="email">
+<label for="phone">Phone <small>(optional)</small></label><input id="phone" name="phone" type="tel" th:value="${phone}" maxlength="30" autocomplete="tel">
+<label for="password">Password</label><input id="password" name="password" type="password" required minlength="8" maxlength="72" autocomplete="new-password" aria-describedby="password-help">
+<small id="password-help">At least 8 characters; at most 72 UTF-8 bytes. Some characters use more than one byte.</small>
+<label for="confirmPassword">Confirm password</label><input id="confirmPassword" name="confirmPassword" type="password" required minlength="8" maxlength="72" autocomplete="new-password">
+<button>Create account</button></form><p>Already registered? <a th:href="@{/users/login}">Sign in</a></p></main>
+<footer>Real Estate Property Listings Portal</footer></body></html>

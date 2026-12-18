@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Edit your review | Homie</title>
+
+    <link rel="stylesheet" th:href="@{/css/portal.css}">
+    <link rel="stylesheet" th:href="@{/css/profile-menu.css}">
+    <link rel="stylesheet" th:href="@{/css/reviews.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/profile-menu :: bar}"></div>
+<header th:replace="~{fragments/portal :: header('reviews')}"></header>
+
+<main id="main-content" class="container review-page">
+
+    <div class="page-heading">
+        <div>
+            <p class="eyebrow">Your words, updated</p>
+            <h1>Edit your review.</h1>
+            <p class="subtitle">
+                Adjust your rating or add more detail to your experience.
+            </p>
+        </div>
+
+        <a class="btn btn-secondary" th:href="@{/reviews}">
+            My reviews
+        </a>
+    </div>
+
+    <p class="alert alert-error"
+       role="alert"
+       th:if="${errorMessage}"
+       th:text="${errorMessage}"></p>
+
+    <div class="form-layout">
+        <section class="panel">
+            <div class="section-title">
+                <p class="eyebrow">
+                    Review #<span th:text="${reviewId}"></span>
+                </p>
+                <h2>Update your feedback.</h2>
+            </div>
+
+            <form th:action="@{/reviews/update/{id}(id=${reviewId})}"
+                  th:object="${review}"
+                  method="post">
+
+                <div class="field">
+                    <label for="rating">Your rating</label>
+                    <select id="rating" th:field="*{rating}" required>
+                        <option value="1">1 — Poor</option>
+                        <option value="2">2 — Fair</option>
+                        <option value="3">3 — Good</option>
+                        <option value="4">4 — Very good</option>
+                        <option value="5">5 — Excellent</option>
+                    </select>
+
+                    <p class="review-field-error"
+                       th:if="${#fields.hasErrors('rating')}"
+                       th:errors="*{rating}"></p>
+                </div>
+
+                <div class="field">
+                    <label for="comment">Your review</label>
+                    <textarea id="comment"
+                              th:field="*{comment}"
+                              rows="7"
+                              maxlength="3000"
+                              aria-describedby="comment-help"
+                              required></textarea>
+
+                    <p id="comment-help" class="hint">
+                        Maximum 3,000 characters.
+                    </p>
+                </div>
+
+                <div class="form-footer">
+                    <div class="actions">
+                        <button type="submit">Save changes</button>
+
+                        <a class="btn btn-secondary"
+                           th:href="@{/reviews}">
+                            Cancel
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <aside class="panel">
+            <p class="eyebrow">Editing your review</p>
+            <h2>Keep your experience up to date.</h2>
+
+            <div class="guide-item">
+                <h3>Update the details</h3>
+                <p>
+                    Change your rating or comment to reflect your experience.
+                </p>
+            </div>
+
+            <div class="guide-item">
+                <h3>The same property or agent</h3>
+                <p>
+                    Editing keeps your review linked to its original property
+                    or agent.
+                </p>
+            </div>
+
+            <div class="guide-item">
+                <h3>Save when you're ready</h3>
+                <p>
+                    Your changes are applied when you select Save changes.
+                </p>
+            </div>
+        </aside>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/portal :: footer}"></footer>
+
+</body>
+</html>

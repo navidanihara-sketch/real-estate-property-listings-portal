@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Write a review | Homie</title>
+
+    <link rel="stylesheet" th:href="@{/css/portal.css}">
+    <link rel="stylesheet" th:href="@{/css/profile-menu.css}">
+    <link rel="stylesheet" th:href="@{/css/reviews.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/profile-menu :: bar}"></div>
+<header th:replace="~{fragments/portal :: header('reviews')}"></header>
+
+<main id="main-content" class="container review-page">
+
+    <div class="page-heading">
+        <div>
+            <p class="eyebrow">Your experience matters</p>
+            <h1>Share your perspective.</h1>
+            <p class="subtitle">
+                Help others choose a property or connect with an agent.
+            </p>
+        </div>
+
+        <a class="btn btn-secondary" th:href="@{/reviews}">
+            My reviews
+        </a>
+    </div>
+
+    <p class="alert alert-error"
+       role="alert"
+       th:if="${errorMessage}"
+       th:text="${errorMessage}"></p>
+
+    <div class="form-layout">
+        <section class="panel">
+            <div class="section-title">
+                <p class="eyebrow">New review</p>
+                <h2>How was your experience?</h2>
+                <p class="subtitle">
+                    Choose a rating and share the details that mattered.
+                </p>
+            </div>
+
+            <form th:action="@{/reviews/add}"
+                  th:object="${review}"
+                  method="post">
+
+                <div class="field">
+                    <label for="reviewType">What are you reviewing?</label>
+                    <select id="reviewType" required>
+                        <option value="property"
+                                th:selected="${review.agentId == null}">
+                            A property
+                        </option>
+
+                        <option value="agent"
+                                th:selected="${review.agentId != null}">
+                            An agent
+                        </option>
+                    </select>
+                </div>
+
+                <div id="propertyField" class="field">
+                    <label for="propertyId">Property ID</label>
+                    <input type="number"
+                           id="propertyId"
+                           th:field="*{propertyId}"
+                           min="1"
+                           required
+                           aria-describedby="property-help">
+
+                    <p id="property-help" class="hint">
+                        Opening this form from a property fills in its ID.
+                        <a th:href="@{/properties}">Browse properties</a>
+                    </p>
+
+                    <p class="review-field-error"
+                       th:if="${#fields.hasErrors('propertyId')}"
+                       th:errors="*{propertyId}"></p>
+                </div>
+
+                <div id="agentField" class="field" hidden>
+                    <label for="agentId">Agent ID</label>
+                    <input type="number"
+                           id="agentId"
+                           th:field="*{agentId}"
+                           min="1"
+                           disabled>
+
+                    <p class="hint">
+                        Use “Review this agent” on a property to fill in this ID.
+                    </p>
+
+                    <p class="review-field-error"
+                       th:if="${#fields.hasErrors('agentId')}"
+                       th:errors="*{agentId}"></p>
+                </div>
+
+                <div class="field">
+                    <label for="rating">Your rating</label>
+                    <select id="rating" th:field="*{rating}" required>
+                        <option value="">Choose a rating</option>
+                        <option value="1">1 — Poor</option>
+                        <option value="2">2 — Fair</option>
+                        <option value="3">3 — Good</option>
+                        <option value="4">4 — Very good</option>
+                        <option value="5">5 — Excellent</option>
+                    </select>
+
+                    <p class="review-field-error"
+                       th:if="${#fields.hasErrors('rating')}"
+                       th:errors="*{rating}"></p>
+                </div>
+
+                <div class="field">
+                    <label for="comment">Your review</label>
+                    <textarea id="comment"
+                              th:field="*{comment}"
+                              rows="7"
+                              maxlength="3000"
+                              placeholder="What went well? What could have been better?"
+                              aria-describedby="comment-help"
+                              required></textarea>
+
+                    <p id="comment-help" class="hint">
+                        Maximum 3,000 characters.
+                    </p>
+                </div>
+
+                <div class="form-footer">
+                    <div class="actions">
+                        <button type="submit">Publish review</button>
+
+                        <a class="btn btn-secondary"
+                           th:href="@{/properties}">
+                            Cancel
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <aside class="panel">
+            <p class="eyebrow">A helpful review</p>
+            <h2>A few details go a long way.</h2>
+
+            <div class="guide-item">
+                <h3><span class="step-number">01</span>Be specific</h3>
+                <p>
+                    Describe the property or the service you experienced.
+                </p>
+            </div>
+
+            <div class="guide-item">
+                <h3><span class="step-number">02</span>Keep it respectful</h3>
+                <p>
+                    Share honest feedback without including private information.
+                </p>
+            </div>
+
+            <div class="guide-item">
+                <h3><span class="step-number">03</span>You're in control</h3>
+                <p>
+                    You can edit or delete your review later from My reviews.
+                </p>
+            </div>
+        </aside>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/portal :: footer}"></footer>
+
+<script>
+    (() => {
+        const typeSelect = document.getElementById("reviewType");
+        const propertyField = document.getElementById("propertyField");
+        const agentField = document.getElementById("agentField");
+        const propertyInput = document.getElementById("propertyId");
+        const agentInput = document.getElementById("agentId");
+
+        function toggleTarget() {
+            const reviewingProperty = typeSelect.value === "property";
+
+            propertyField.hidden = !reviewingProperty;
+            propertyInput.disabled = !reviewingProperty;
+            propertyInput.required = reviewingProperty;
+
+            agentField.hidden = reviewingProperty;
+            agentInput.disabled = reviewingProperty;
+            agentInput.required = !reviewingProperty;
+        }
+
+        typeSelect.addEventListener("change", toggleTarget);
+        toggleTarget();
+    })();
+</script>
+
+</body>
+</html>

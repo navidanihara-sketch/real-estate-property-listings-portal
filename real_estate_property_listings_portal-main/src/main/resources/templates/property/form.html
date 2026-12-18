@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <link rel="stylesheet" th:href="@{/css/portal.css}">
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" th:href="@{/css/portal.css}">
+    <title th:text="${pageTitle}">Property Form</title>
+    <link rel="stylesheet" th:href="@{/css/profile-menu.css}">
+</head>
+<body>
+<div th:replace="~{fragments/profile-menu :: bar}"></div>
+<header th:replace="~{fragments/portal :: header('properties')}"></header><main id="main-content" class="container narrow"><p class="eyebrow">Owner workspace</p>
+
+<h1 th:text="${pageTitle}">Property Form</h1>
+
+<p th:if="${errorMessage}"
+   th:text="${errorMessage}"
+   role="alert"
+   class="field-error">
+</p>
+
+<form class="panel property-form" th:action="${formAction}"
+      th:object="${property}"
+      method="post">
+
+    <div th:if="${#fields.hasErrors('*')}"
+         role="alert"
+         class="field-error">
+        Please correct the highlighted fields.
+    </div>
+
+    <p>
+        <label>
+            Title:
+            <input type="text"
+                   th:field="*{title}"
+                   maxlength="180"
+                   required>
+        </label>
+
+        <span th:if="${#fields.hasErrors('title')}"
+              th:errors="*{title}"
+              class="field-error"></span>
+    </p>
+
+    <p>
+        <label>
+            Description:
+            <textarea th:field="*{description}"
+                      rows="5"
+                      maxlength="10000"
+                      required></textarea>
+        </label>
+
+        <span th:if="${#fields.hasErrors('description')}"
+              th:errors="*{description}"
+              class="field-error"></span>
+    </p>
+
+    <p>
+        <label>
+            Property type:
+            <select th:field="*{propertyType}" required>
+                <option value="">Select type</option>
+                <option value="HOUSE">House</option>
+                <option value="APARTMENT">Apartment</option>
+                <option value="LAND">Land</option>
+                <option value="COMMERCIAL">Commercial</option>
+            </select>
+        </label>
+
+        <span th:if="${#fields.hasErrors('propertyType')}"
+              th:errors="*{propertyType}"
+              class="field-error"></span>
+    </p>
+
+    <p>
+        <label>
+            Listing type:
+            <select th:field="*{listingType}" required>
+                <option value="">Select listing type</option>
+                <option value="SALE">Sale</option>
+                <option value="RENT">Rent</option>
+            </select>
+        </label>
+
+        <span th:if="${#fields.hasErrors('listingType')}"
+              th:errors="*{listingType}"
+              class="field-error"></span>
+    </p>
+
+    <p>
+        <label>
+            Location:
+            <input type="text"
+                   th:field="*{location}"
+                   maxlength="200"
+                   required>
+        </label>
+
+        <span th:if="${#fields.hasErrors('location')}"
+              th:errors="*{location}"
+              class="field-error"></span>
+    </p>
+
+    <p>
+        <label>
+            Price:
+            <input type="number"
+                   th:field="*{price}"
+                   min="0"
+                   max="9999999999999.99"
+                   step="0.01"
+                   required>
+        </label>
+
+        <span th:if="${#fields.hasErrors('price')}"
+              th:errors="*{price}"
+              class="field-error"></span>
+    </p>
+
+    <p>
+        <label>
+            Bedrooms:
+            <input type="number"
+                   th:field="*{bedrooms}"
+                   min="0">
+        </label>
+
+        <span th:if="${#fields.hasErrors('bedrooms')}"
+              th:errors="*{bedrooms}"
+              class="field-error"></span>
+    </p>
+
+    <p>
+        <label>
+            Bathrooms:
+            <input type="number"
+                   th:field="*{bathrooms}"
+                   min="0">
+        </label>
+
+        <span th:if="${#fields.hasErrors('bathrooms')}"
+              th:errors="*{bathrooms}"
+              class="field-error"></span>
+    </p>
+
+    <p>
+        <label>
+            Area (sq ft):
+            <input type="number"
+                   th:field="*{areaSqft}"
+                   min="0.01"
+                   max="999999999999.99"
+                   step="0.01"
+                   required>
+        </label>
+
+        <span th:if="${#fields.hasErrors('areaSqft')}"
+              th:errors="*{areaSqft}"
+              class="field-error"></span>
+    </p>
+
+    <p>
+        <label>
+            Image path (optional):
+            <input type="text"
+                   th:field="*{imagePath}"
+                   maxlength="500">
+        </label>
+
+        <span th:if="${#fields.hasErrors('imagePath')}"
+              th:errors="*{imagePath}"
+              class="field-error"></span>
+    </p>
+
+    <button type="submit">Save Property</button>
+
+    <a class="btn btn-secondary" th:href="@{/properties}">Cancel</a>
+
+</form>
+
+</main><footer th:replace="~{fragments/portal :: footer}"></footer></body>
+</html>

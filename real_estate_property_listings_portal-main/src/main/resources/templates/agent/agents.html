@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <link rel="stylesheet" th:href="@{/css/portal.css}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <meta name="agent-api" th:content="@{/api/agents}">
+
+    <title>Agent Management</title>
+
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: #f3f6fa;
+            color: #182539;
+            font-family: Arial, sans-serif;
+            line-height: 1.5;
+        }
+        main {
+            max-width: 1100px;
+            margin: 32px auto;
+            padding: 0 20px;
+        }
+        nav, .actions, .search-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+        nav { margin-bottom: 24px; }
+        a { color: #175bcc; }
+        h1, h2, h3 { line-height: 1.2; }
+        section {
+            margin-bottom: 24px;
+            padding: 24px;
+            background: white;
+            border: 1px solid #dce3ed;
+            border-radius: 12px;
+        }
+        .form-grid, #directory {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+        label { display: block; font-weight: bold; }
+        input, textarea {
+            display: block;
+            width: 100%;
+            margin-top: 6px;
+            padding: 10px;
+            border: 1px solid #aebdce;
+            border-radius: 6px;
+            font: inherit;
+        }
+        textarea { min-height: 110px; resize: vertical; }
+        .full-width { grid-column: 1 / -1; }
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            background: #175bcc;
+            color: white;
+            font: inherit;
+            cursor: pointer;
+        }
+        button.secondary { background: #4f617a; }
+        button.danger { background: #b42332; }
+        button:disabled { opacity: .5; cursor: not-allowed; }
+        .actions { margin-top: 20px; }
+        .search-controls { align-items: end; margin-bottom: 22px; }
+        .search-controls label { flex: 1 1 220px; }
+        .agent-card {
+            padding: 18px;
+            border: 1px solid #dce3ed;
+            border-radius: 8px;
+            overflow-wrap: anywhere;
+        }
+        .agent-card h3 { margin-top: 0; }
+        .agent-card p { margin: 8px 0; white-space: pre-wrap; }
+        .muted { color: #52647b; }
+        #message {
+            padding: 12px;
+            border-radius: 6px;
+            white-space: pre-line;
+        }
+        #message.success { color: #14532d; background: #dcfce7; }
+        #message.error { color: #8f1d2c; background: #fee2e2; }
+        [hidden] { display: none !important; }
+        @media (max-width: 640px) {
+            .form-grid, #directory { grid-template-columns: 1fr; }
+            section { padding: 18px; }
+        }
+    </style>
+    <link rel="stylesheet" th:href="@{/css/profile-menu.css}">
+</head>
+<body>
+<div th:replace="~{fragments/profile-menu :: bar}"></div>
+<main>
+    <nav aria-label="Main navigation">
+        <a th:href="@{/users/profile}">My account</a>
+        <a th:href="@{/properties}">Properties</a>
+    </nav>
+
+    <h1>Agent Management</h1>
+    <p class="muted">
+        Manage your agent profile and find agents in the directory.
+    </p>
+
+    <p id="message" role="status" aria-live="polite" hidden></p>
+
+    <section>
+        <h2 id="profile-heading">My agent profile</h2>
+        <p id="profile-status">Loading your profile…</p>
+        <p class="muted">
+            Your account name and the business details entered below are
+            visible to other signed-in users.
+        </p>
+
+        <form id="profile-form">
+            <fieldset id="profile-fields" disabled
+                      style="border:0;padding:0;margin:0;min-width:0">
+                <div class="form-grid">
+                    <label>
+                        Agency name
+                        <input id="agencyName" maxlength="150">
+                    </label>
+
+                    <label>
+                        Business phone
+                        <input id="businessPhone" type="tel" maxlength="30">
+                    </label>
+
+                    <label>
+                        Business email
+                        <input id="businessEmail" type="email" maxlength="254">
+                    </label>
+
+                    <label>
+                        Years of experience
+                        <input id="experienceYears" type="number"
+                               min="0" max="2147483647" step="1"
+                               value="0" required>
+                    </label>
+
+                    <label class="full-width">
+                        Business address
+                        <input id="address" maxlength="300">
+                    </label>
+
+                    <label class="full-width">
+                        Biography
+                        <textarea id="bio" maxlength="10000"></textarea>
+                    </label>
+                </div>
+
+                <div class="actions">
+                    <button id="save-button" type="submit">
+                        Create agent profile
+                    </button>
+                    <button id="delete-button" type="button"
+                            class="danger" hidden>
+                        Delete my profile
+                    </button>
+                </div>
+            </fieldset>
+        </form>
+    </section>
+
+    <section>
+        <h2>Agent directory</h2>
+
+        <form id="search-form" class="search-controls">
+            <label>
+                Name, agency or address
+                <input id="keyword" type="search" maxlength="200"
+                       placeholder="Search agents">
+            </label>
+
+            <label>
+                Minimum years of experience
+                <input id="minExperience" type="number"
+                       min="0" max="2147483647" step="1" value="0" required>
+            </label>
+
+            <button id="search-button" type="submit">Search</button>
+        </form>
+
+        <p id="directory-status" class="muted" aria-live="polite"></p>
+        <div id="directory"></div>
+
+        <div class="actions">
+            <button id="previous-button" type="button"
+                    class="secondary" disabled>
+                Previous
+            </button>
+            <span id="page-status"></span>
+            <button id="next-button" type="button"
+                    class="secondary" disabled>
+                Next
+            </button>
+        </div>
+    </section>
+</main>
+
+<script>
+    const element = id => document.getElementById(id);
+    const apiBase = document.querySelector('meta[name="agent-api"]').content;
+    const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+    const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
+
+    let myAgentId = null;
+    let currentPage = 0;
+    let totalPages = 0;
+    let searchKeyword = "";
+    let minimumExperience = 0;
+
+    function showMessage(message, isError = false) {
+        const box = element("message");
+        box.textContent = message;
+        box.className = isError ? "error" : "success";
+        box.hidden = false;
+    }
+
+    async function api(path = "", method = "GET", body) {
+        const headers = { Accept: "application/json" };
+
+        if (method !== "GET") {
+            headers[csrfHeader] = csrfToken;
+        }
+
+        if (body !== undefined) {
+            headers["Content-Type"] = "application/json";
+        }
+
+        const response = await fetch(apiBase + path, {
+            method,
+            headers,
+            credentials: "same-origin",
+            body: body === undefined ? undefined : JSON.stringify(body)
+        });
+
+        if (response.redirected) {
+            throw new Error(
+                "Your session may have expired. Sign in again and reload this page."
+            );
+        }
+
+        if (response.status === 204) {
+            return null;
+        }
+
+        const contentType = response.headers.get("content-type") || "";
+        const data = contentType.includes("json")
+            ? await response.json()
+            : null;
+
+        if (!response.ok) {
+            const fieldErrors = data?.errors
+                ? Object.values(data.errors).join("\n")
+                : "";
+
+            const fallback = response.status === 403
+                ? "Access denied or the security token expired. Reload the page."
+                : "Request failed (" + response.status + ").";
+
+            const error = new Error(
+                fieldErrors || data?.message || fallback
+            );
+            error.status = response.status;
+            throw error;
+        }
+
+        if (data === null) {
+            throw new Error("Unexpected response. Sign in again and reload.");
+        }
+
+        return data;
+    }
+
+    function fillProfile(profile) {
+        myAgentId = profile?.agentId ?? null;
+
+        for (const field of [
+            "agencyName", "businessPhone", "businessEmail", "address", "bio"
+        ]) {
+            element(field).value = profile?.[field] ?? "";
+        }
+
+        element("experienceYears").value = profile?.experienceYears ?? 0;
+        element("save-button").textContent = myAgentId === null
+            ? "Create agent profile"
+            : "Save changes";
+
+        element("delete-button").hidden = myAgentId === null;
+        element("profile-status").textContent = myAgentId === null
+            ? "You do not have an agent profile yet. Create one below."
+            : "Editing your agent profile — ID " + myAgentId;
+    }
+
+    async function loadMyProfile() {
+        element("profile-fields").disabled = true;
+
+        try {
+            fillProfile(await api("/me"));
+            element("profile-fields").disabled = false;
+        } catch (error) {
+            if (error.status === 404) {
+                fillProfile(null);
+                element("profile-fields").disabled = false;
+            } else {
+                element("profile-status").textContent =
+                    "Your profile could not be loaded. Reload to try again.";
+                showMessage(error.message, true);
+            }
+        }
+    }
+
+    function appendDetail(card, label, value) {
+        if (value === null || value === undefined || value === "") {
+            return;
+        }
+
+        const paragraph = document.createElement("p");
+        const heading = document.createElement("strong");
+        heading.textContent = label + ": ";
+        paragraph.append(heading, document.createTextNode(String(value)));
+        card.appendChild(paragraph);
+    }
+
+    function renderAgent(agent) {
+        const card = document.createElement("article");
+        card.className = "agent-card";
+
+        const name = document.createElement("h3");
+        name.textContent = agent.displayName;
+        card.appendChild(name);
+
+        appendDetail(card, "Agent ID", agent.agentId);
+        appendDetail(card, "Agency", agent.agencyName);
+        appendDetail(card, "Experience", agent.experienceYears + " years");
+        appendDetail(card, "Phone", agent.businessPhone);
+        appendDetail(card, "Email", agent.businessEmail);
+        appendDetail(card, "Address", agent.address);
+        appendDetail(card, "About", agent.bio);
+
+        return card;
+    }
+
+    async function loadDirectory(page = 0) {
+        element("search-button").disabled = true;
+        element("previous-button").disabled = true;
+        element("next-button").disabled = true;
+        element("directory-status").textContent = "Loading agents…";
+
+        try {
+            const query = new URLSearchParams({
+                keyword: searchKeyword,
+                minExperience: String(minimumExperience),
+                page: String(page),
+                size: "10"
+            });
+
+            const result = await api("?" + query.toString());
+
+            // After deleting the last item on a page, return to a valid page.
+            if (page > 0 && page >= result.totalPages) {
+                return await loadDirectory(
+                    Math.max(0, result.totalPages - 1)
+                );
+            }
+
+            currentPage = result.page;
+            totalPages = result.totalPages;
+            element("directory").replaceChildren(
+                ...result.content.map(renderAgent)
+            );
+
+            element("directory-status").textContent =
+                result.totalElements === 0
+                    ? "No agents match your search."
+                    : result.totalElements + " agent(s) found.";
+
+            element("page-status").textContent = totalPages === 0
+                ? ""
+                : "Page " + (currentPage + 1) + " of " + totalPages;
+
+            element("previous-button").disabled = currentPage === 0;
+            element("next-button").disabled =
+                currentPage + 1 >= totalPages;
+        } catch (error) {
+            element("directory").replaceChildren();
+            element("page-status").textContent = "";
+            element("directory-status").textContent =
+                "The agent directory could not be loaded.";
+            showMessage(error.message, true);
+        } finally {
+            element("search-button").disabled = false;
+        }
+    }
+
+    element("profile-form").addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const details = {
+            agencyName: element("agencyName").value,
+            businessPhone: element("businessPhone").value,
+            businessEmail: element("businessEmail").value,
+            address: element("address").value,
+            bio: element("bio").value,
+            experienceYears: Number(element("experienceYears").value)
+        };
+
+        element("profile-fields").disabled = true;
+
+        try {
+            const creating = myAgentId === null;
+            const profile = await api(
+                creating ? "" : "/" + myAgentId,
+                creating ? "POST" : "PUT",
+                details
+            );
+
+            fillProfile(profile);
+            showMessage(
+                creating ? "Agent profile created." : "Agent profile updated."
+            );
+            await loadDirectory(currentPage);
+        } catch (error) {
+            showMessage(error.message, true);
+        } finally {
+            element("profile-fields").disabled = false;
+        }
+    });
+
+    element("delete-button").addEventListener("click", async () => {
+        if (myAgentId === null) return;
+        if (!confirm("Delete your agent profile? Your user account will remain.")) {
+            return;
+        }
+
+        element("profile-fields").disabled = true;
+
+        try {
+            await api("/" + myAgentId, "DELETE");
+            fillProfile(null);
+            showMessage("Your agent profile was deleted.");
+            await loadDirectory(currentPage);
+        } catch (error) {
+            showMessage(error.message, true);
+        } finally {
+            element("profile-fields").disabled = false;
+        }
+    });
+
+    element("search-form").addEventListener("submit", event => {
+        event.preventDefault();
+        searchKeyword = element("keyword").value.trim();
+        minimumExperience = Number(element("minExperience").value);
+        loadDirectory(0);
+    });
+
+    element("previous-button").addEventListener("click", () => {
+        if (currentPage > 0) loadDirectory(currentPage - 1);
+    });
+
+    element("next-button").addEventListener("click", () => {
+        if (currentPage + 1 < totalPages) {
+            loadDirectory(currentPage + 1);
+        }
+    });
+
+    loadMyProfile();
+    loadDirectory();
+</script>
+</body>
+</html>ml>

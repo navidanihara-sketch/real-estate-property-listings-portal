@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manage users | Real Estate Portal</title><link rel="stylesheet" th:href="@{/css/users.css}"><link rel="stylesheet" th:href="@{/css/profile-menu.css}"></head>
+<body><div th:replace="~{fragments/profile-menu :: bar}"></div><header><a class="brand" th:href="@{/}">Real Estate Portal</a><nav aria-label="Account"><a th:href="@{/users/profile}">My profile</a><a th:href="@{/inquiries/my}">My inquiries</a>
+<form th:action="@{/users/logout}" method="post"><button class="secondary">Sign out</button></form></nav></header>
+<main><p class="eyebrow">YOUR ACCOUNT</p><h1>Manage users</h1><p class="success" role="status" th:if="${successMessage}" th:text="${successMessage}"></p>
+<p class="error" role="alert" th:if="${errorMessage}" th:text="${errorMessage}"></p><p>Deactivate or reactivate member accounts. Administrator accounts are protected.</p>
+<div class="card table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+<tbody><tr th:each="user : ${users}"><td th:text="${user.userId}"></td><td th:text="${user.name}"></td><td th:text="${user.email}"></td>
+<td th:text="${user.phone}"></td><td th:text="${user.role}"></td><td th:text="${user.active ? 'Active' : 'Inactive'}"></td><td>
+<form th:if="${user.role != 'ADMIN' and user.userId != currentUserId}" th:action="@{/users/admin/{id}/status(id=${user.userId})}" method="post" onsubmit="return confirm('Change this account status?')">
+<input type="hidden" name="active" th:value="${!user.active}"><button class="secondary" th:text="${user.active ? 'Deactivate' : 'Reactivate'}"></button></form>
+<span th:if="${user.role == 'ADMIN' or user.userId == currentUserId}">Protected</span></td></tr>
+<tr th:if="${#lists.isEmpty(users)}"><td colspan="7">No users found.</td></tr></tbody></table></div></main>
+<footer>Real Estate Property Listings Portal</footer></body></html>

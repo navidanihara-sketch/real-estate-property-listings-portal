@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Reviews | Homie</title>
+
+    <link rel="stylesheet" th:href="@{/css/portal.css}">
+    <link rel="stylesheet" th:href="@{/css/profile-menu.css}">
+    <link rel="stylesheet" th:href="@{/css/reviews.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/profile-menu :: bar}"></div>
+<header th:replace="~{fragments/portal :: header('reviews')}"></header>
+
+<main id="main-content" class="container review-page">
+
+    <div class="page-heading">
+        <div>
+            <p class="eyebrow">Experiences that help you choose</p>
+            <h1>Reviews &amp; feedback.</h1>
+            <p class="subtitle">
+                Read shared experiences and tell others about yours.
+            </p>
+        </div>
+
+        <a class="btn btn-secondary" th:href="@{/properties}">
+            Browse properties
+        </a>
+    </div>
+
+    <p class="alert alert-success"
+       role="status"
+       th:if="${successMessage}"
+       th:text="${successMessage}"></p>
+
+    <p class="alert alert-error"
+       role="alert"
+       th:if="${errorMessage}"
+       th:text="${errorMessage}"></p>
+
+    <nav class="review-toolbar" aria-label="Review navigation">
+        <a class="btn" th:href="@{/reviews/add}">
+            Write a review
+        </a>
+
+        <a class="btn btn-secondary"
+           th:if="${currentUserId != null}"
+           th:href="@{/reviews}">
+            My reviews
+        </a>
+
+        <p class="hint" th:if="${currentUserId == null}">
+            Everyone can read reviews. Sign in to write your own.
+        </p>
+    </nav>
+
+    <section class="empty-state" th:if="${#lists.isEmpty(reviews)}">
+        <span class="review-empty-icon" aria-hidden="true">☆</span>
+        <h2>No reviews to show yet.</h2>
+        <p>Share an experience to help someone make their next move.</p>
+
+        <a class="btn" th:href="@{/reviews/add}">
+            Write a review
+        </a>
+    </section>
+
+    <p class="count" th:unless="${#lists.isEmpty(reviews)}">
+        <span th:text="${#lists.size(reviews)}"></span>
+        review(s)
+    </p>
+
+    <div class="review-grid">
+        <article class="review-card" th:each="review : ${reviews}">
+
+            <div class="review-card-heading">
+                <span class="badge"
+                      th:text="${review.reviewTypeBadge}">
+                    Property Listing Review
+                </span>
+
+                <span class="review-own-label"
+                      th:if="${currentUserId != null
+                               and review.userId == currentUserId}">
+                    Your review
+                </span>
+            </div>
+
+            <h2 th:if="${review.propertyId != null}">
+                Property #<span th:text="${review.propertyId}"></span>
+            </h2>
+
+            <h2 th:if="${review.agentId != null}">
+                Agent #<span th:text="${review.agentId}"></span>
+            </h2>
+
+            <div class="review-rating">
+                <span class="review-stars" aria-hidden="true">
+                    <span th:each="star : ${#numbers.sequence(1, 5)}"
+                          th:classappend="${star <= review.rating}
+                                          ? 'is-filled' : ''">★</span>
+                </span>
+
+                <span class="review-score"
+                      th:text="${review.rating + ' / 5'}">
+                    5 / 5
+                </span>
+            </div>
+
+            <p class="review-comment"
+               th:text="${review.comment}"></p>
+
+            <p class="review-date">
+                Posted
+                <span th:text="${#temporals.format(
+                    review.createdAt.atZoneSameInstant(
+                        T(java.time.ZoneId).of('Asia/Colombo')),
+                    'dd MMM yyyy')}"></span>
+            </p>
+
+            <div class="review-card-actions"
+                 th:if="${currentUserId != null
+                          and review.userId == currentUserId}">
+
+                <a class="btn btn-secondary"
+                   th:href="@{/reviews/edit/{id}(id=${review.reviewId})}">
+                    Edit review
+                </a>
+
+                <form th:action="@{/reviews/delete/{id}(id=${review.reviewId})}"
+                      method="post"
+                      onsubmit="return confirm('Delete this review?');">
+                    <button class="btn-danger" type="submit">
+                        Delete
+                    </button>
+                </form>
+            </div>
+        </article>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/portal :: footer}"></footer>
+
+</body>
+</html>

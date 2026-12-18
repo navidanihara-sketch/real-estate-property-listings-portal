@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Send an inquiry | Property Portal</title><link rel="stylesheet" th:href="@{/css/portal.css}"><link rel="stylesheet" th:href="@{/css/profile-menu.css}"></head>
+<body>
+<div th:replace="~{fragments/profile-menu :: bar}"></div>
+<header th:replace="~{fragments/portal :: header('new')}"></header>
+<main id="main-content" class="container"><div class="page-heading"><div><p class="eyebrow">Your next place starts here</p><h1>Let’s talk about your next home.</h1><p class="subtitle">Ask a question or arrange a viewing. Keep every conversation in one place.</p></div></div><p class="alert alert-success" role="status" th:if="${successMessage}" th:text="${successMessage}"></p><p class="alert alert-error" role="alert" th:if="${errorMessage}" th:text="${errorMessage}"></p><div class="form-layout"><section class="panel"><div class="section-title"><p class="eyebrow">New inquiry</p><h2>A little detail goes a long way.</h2><p class="subtitle">Tell us which property caught your eye.</p></div><form id="inquiry-form" th:action="@{/inquiries}" method="post">
+
+    <div class="field">
+        <label for="propertyId">Selected property ID:</label>
+
+        <input type="number"
+               id="propertyId"
+               name="propertyId"
+               th:value="${propertyId}"
+               aria-describedby="property-help"
+               readonly
+               required>
+
+        <p id="property-help" class="hint">
+            This inquiry is for the property you selected.
+            <a th:href="@{/properties}">Choose another property</a>
+        </p>
+    </div>
+
+
+
+    <div class="field">
+        <label for="type">Inquiry type:</label>
+        <select id="type" name="type">
+            <option value="GENERAL"
+                    th:selected="${type == null or type == 'GENERAL'}">
+                General inquiry
+            </option>
+
+            <option value="VIEWING"
+                    th:selected="${type == 'VIEWING'}">
+                Viewing request
+            </option>
+        </select>
+    </div>
+
+
+
+    <div class="field">
+        <label for="message">Message:</label>
+        <textarea id="message"
+                  name="message"
+                  rows="5" placeholder="What would you like to know about this property?"
+                  th:text="${message}"
+                  required></textarea>
+    </div>
+
+
+
+    <div id="viewingFields" class="field">
+        <label for="requestedViewingAt">
+            Viewing date and time (Sri Lanka time):
+        </label>
+
+        <input type="datetime-local"
+               id="requestedViewingAt"
+               name="requestedViewingAt"
+               th:value="${requestedViewingAt}">
+    </div>
+
+
+
+    <div class="form-footer"><div class="actions"><button type="submit">Send inquiry <span aria-hidden="true">↗</span></button><a class="btn btn-secondary" th:href="@{/inquiries/my}">Back to my inquiries</a></div><p class="hint">Viewing times are in Sri Lanka time (UTC+05:30).</p></div>
+
+</form></section><aside class="panel"><p class="eyebrow">Before you send</p><h2>Make your next move.</h2><div class="guide-item"><h3><span class="step-number">01</span>Ask a question</h3><p>Choose a general inquiry for questions about the property, its features, or availability.</p></div><div class="guide-item"><h3><span class="step-number">02</span>See it in person</h3><p>Choose a viewing request and suggest a future date and time. Your visit is confirmed only after approval.</p></div><div class="guide-item"><h3><span class="step-number">03</span>Stay in the loop</h3><p>Check My inquiries for replies and status updates. You can cancel a request while it is pending.</p></div></aside></div><script>
+    // Keep values returned by the server after validation errors.
+
+    const typeSelect = document.getElementById("type");
+    const viewingFields = document.getElementById("viewingFields");
+    const viewingInput = document.getElementById("requestedViewingAt");
+
+    function updateViewingFields() {
+        const isViewing = typeSelect.value === "VIEWING";
+
+        viewingFields.hidden = !isViewing;
+        viewingInput.required = isViewing;
+        viewingInput.disabled = !isViewing;
+    }
+
+    typeSelect.addEventListener("change", updateViewingFields);
+
+    updateViewingFields();
+</script></main>
+<footer th:replace="~{fragments/portal :: footer}"></footer></body></html>

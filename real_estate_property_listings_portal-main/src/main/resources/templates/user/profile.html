@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My profile | Real Estate Portal</title><link rel="stylesheet" th:href="@{/css/users.css}"><link rel="stylesheet" th:href="@{/css/profile-menu.css}"></head>
+<body><div th:replace="~{fragments/profile-menu :: bar}"></div>
+<main><p class="eyebrow">YOUR ACCOUNT</p><h1>My profile</h1><p class="success" role="status" th:if="${successMessage}" th:text="${successMessage}"></p>
+<p class="error" role="alert" th:if="${errorMessage}" th:text="${errorMessage}"></p><section class="card"><dl>
+<dt>Name</dt><dd th:text="${user.name}"></dd><dt>Email</dt><dd th:text="${user.email}"></dd>
+<dt>Phone</dt><dd th:text="${user.phone != null ? user.phone : 'Not provided'}"></dd>
+<dt>Account ID</dt><dd th:text="${user.userId}"></dd><dt>Role</dt><dd th:text="${user.role}"></dd></dl>
+<div class="actions"><a class="button" th:href="@{/users/profile/edit}">Edit profile</a>
+<a class="button secondary" th:href="@{/users/change-password}">Change password</a>
+<a class="button secondary" th:if="${user.role == 'ADMIN'}" th:href="@{/users/admin}">Manage users</a></div></section>
+<section class="card"><h2>Inquiries and viewings</h2><div class="actions">
+    <a th:if="${profileMenuUser != null and profileMenuUser.agent}"
+       th:href="@{/inquiries/agent}">
+        Assigned property inquiries
+    </a></div>
+    <p class="muted"
+       th:if="${profileMenuUser != null and profileMenuUser.agent}">
+        Assigned property inquiries are available for properties linked to your agent account.
+    </p></section></main>
+<footer>Real Estate Property Listings Portal</footer></body></html>
